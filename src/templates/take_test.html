@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Прохождение теста{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3>Тест</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('submit_test') }}">
+                    {% for question in questions %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">Вопрос {{ loop.index }}: {{ question.text }}</h5>
+                            <div class="form-group">
+                                {% for answer in question.answers %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" 
+                                           name="question_{{ question.id }}" 
+                                           value="{{ answer.id }}" 
+                                           id="answer_{{ question.id }}_{{ answer.id }}">
+                                    <label class="form-check-label" for="answer_{{ question.id }}_{{ answer.id }}">
+                                        {{ answer.text }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">Завершить тест</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

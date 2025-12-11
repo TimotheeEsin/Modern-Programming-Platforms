@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Начало теста{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3>Введите ваше имя</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('start_test') }}">
+                    <div class="mb-3">
+                        <label for="user_name" class="form-label">Ваше имя:</label>
+                        <input type="text" class="form-control" id="user_name" name="user_name" required autofocus>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Начать тест</button>
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary">Назад</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

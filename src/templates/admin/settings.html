@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Настройки{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Настройки приложения</h1>
+        
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin_settings') }}">
+                    <div class="mb-3">
+                        <label for="items_per_page" class="form-label">Элементов на странице (пагинация):</label>
+                        <input type="number" class="form-control" id="items_per_page" name="items_per_page" 
+                               value="{{ items_per_page }}" min="1" max="100" required>
+                        <small class="form-text text-muted">Количество элементов, отображаемых на одной странице в списках</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="log_format" class="form-label">Формат логирования:</label>
+                        <select class="form-select" id="log_format" name="log_format" required>
+                            <option value="text" {% if log_format == 'text' %}selected{% endif %}>Текст</option>
+                            <option value="xml" {% if log_format == 'xml' %}selected{% endif %}>XML</option>
+                            <option value="json" {% if log_format == 'json' %}selected{% endif %}>JSON</option>
+                        </select>
+                        <small class="form-text text-muted">Формат сохранения логов действий в файл</small>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+                        <a href="{{ url_for('admin_questions') }}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // График статистики по вопросам
+    const questionStats = {{ question_stats | tojson }};
+    const questionLabels = questionStats.map(q => `Вопрос ${q.id}`);
+    const correctData = questionStats.map(q => q.correct_answers || 0);
+    const incorrectData = questionStats.map(q => q.incorrect_answers || 0);
+    
+    const ctx1 = document.getElementById('questionChart').getContext('2d');
+    new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: questionLabels,
+            datasets: [{
+                label: 'Правильные ответы',
+                data: correctData,
+                backgroundColor: 'rgba(40, 167, 69, 0.8)'
+            }, {
+                label: 'Неправильные ответы',
+                data: incorrectData,
+                backgroundColor: 'rgba(220, 53, 69, 0.8)'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    
+    // График статистики по пользователям
+    const userStats = {{ user_stats | tojson }};
+    const userLabels = userStats.map(u => u.user_name);
+    const userCorrectData = userStats.map(u => u.correct_answers || 0);
+    
+    const ctx2 = document.getElementById('userChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'bar',
+        data: {
+            labels: userLabels,
+            datasets: [{
+                label: 'Правильные ответы',
+                data: userCorrectData,
+                backgroundColor: 'rgba(0, 123, 255, 0.8)'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Статистика ответов</h1>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Всего пользователей</h5>
+                <h2 class="text-primary">{{ total_users }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Всего попыток</h5>
+                <h2 class="text-success">{{ total_attempts }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Статистика по вопросам</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="questionChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Топ-10 пользователей по правильным ответам</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="userChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Детальная статистика по вопросам</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Вопрос</th>
+                                <th>Всего ответов</th>
+                                <th>Правильных</th>
+                                <th>Неправильных</th>
+                                <th>Процент правильных</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in question_stats %}
+                            <tr>
+                                <td>{{ stat.id }}</td>
+                                <td>{{ stat.text }}</td>
+                                <td>{{ stat.total_answers }}</td>
+                                <td class="text-success">{{ stat.correct_answers }}</td>
+                                <td class="text-danger">{{ stat.incorrect_answers }}</td>
+                                <td>
+                                    {% if stat.total_answers > 0 %}
+                                        {{ "%.1f"|format((stat.correct_answers / stat.total_answers * 100)) }}%
+                                    {% else %}
+                                        0%
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{{ url_for('admin_questions') }}" class="btn btn-secondary">Назад к вопросам</a>
+</div>
+{% endblock %}

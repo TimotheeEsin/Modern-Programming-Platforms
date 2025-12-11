@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{% if question %}Редактирование вопроса{% else %}Добавление вопроса{% endif %}{% endblock %}
+
+{% block extra_js %}
+<script>
+    function addAnswer() {
+        const container = document.getElementById('answers-container');
+        const index = container.children.length;
+        const answerDiv = document.createElement('div');
+        answerDiv.className = 'answer-item mb-2';
+        answerDiv.innerHTML = `
+            <div class="input-group">
+                <input type="text" class="form-control" name="answer_text[]" placeholder="Текст варианта ответа" required>
+                <div class="input-group-text">
+                    <input type="checkbox" name="answer_correct[]" value="${index}"> Правильный ответ
+                </div>
+                <button type="button" class="btn btn-danger" onclick="this.parentElement.parentElement.remove()">Удалить</button>
+            </div>
+        `;
+        container.appendChild(answerDiv);
+    }
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">{% if question %}Редактирование вопроса{% else %}Добавление вопроса{% endif %}</h1>
+        
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{% if question %}{{ url_for('admin_edit_question', question_id=question.id) }}{% else %}{{ url_for('admin_add_question') }}{% endif %}">
+                    <div class="mb-3">
+                        <label for="question_text" class="form-label">Текст вопроса:</label>
+                        <textarea class="form-control" id="question_text" name="question_text" rows="3" required>{% if question %}{{ question.text }}{% endif %}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="is_hidden" name="is_hidden" {% if question and question.is_hidden %}checked{% endif %}>
+                            <label class="form-check-label" for="is_hidden">
+                                Скрытый вопрос (не показывается пользователям)
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Варианты ответов:</label>
+                        <div id="answers-container">
+                            {% if question and answers %}
+                                {% for answer in answers %}
+                                <div class="answer-item mb-2">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" name="answer_text[]" value="{{ answer.text }}" required>
+                                        <div class="input-group-text">
+                                            <input type="checkbox" name="answer_correct[]" value="{{ loop.index0 }}" {% if answer.is_correct %}checked{% endif %}> Правильный ответ
+                                        </div>
+                                        <button type="button" class="btn btn-danger" onclick="this.parentElement.parentElement.remove()">Удалить</button>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="answer-item mb-2">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" name="answer_text[]" placeholder="Текст варианта ответа" required>
+                                        <div class="input-group-text">
+                                            <input type="checkbox" name="answer_correct[]" value="0"> Правильный ответ
+                                        </div>
+                                        <button type="button" class="btn btn-danger" onclick="this.parentElement.parentElement.remove()">Удалить</button>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="addAnswer()">Добавить вариант ответа</button>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-primary">{% if question %}Сохранить изменения{% else %}Добавить вопрос{% endif %}</button>
+                        <a href="{{ url_for('admin_questions') }}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
